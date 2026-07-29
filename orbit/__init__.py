@@ -1,4 +1,4 @@
-__version__ = '2026_06_11'
+__version__ = '2026_07_29'
 
 from .buzzer import Buzzer
 from .led import Led
@@ -22,6 +22,7 @@ from .gripper import Gripper
 from .flipper import Flipper
 from .led_strip import LEDStrip
 from .noggin import Noggin
+from .ball_launcher import BallLauncher
 
 try:
     from .web_client import WebClient
