@@ -2,13 +2,13 @@ from framebuf import FrameBuffer
 
 class DisplayBase(FrameBuffer):
     """Shared logic: buffer setup, show(), generic block-based blit."""
-    def __init__(self, spi, cs, dc, rst, width, height):
-        # TODO: default values
-        self.spi, self.cs, self.dc, self.rst = spi, cs, dc, rst
-        self.width, self.height = width, height
-        self.buf = bytearray(width * height * 2)  # RGB565
-        super().__init__(self.buf, width, height, framebuf.RGB565)
-        self._hard_reset()
+#     def __init__(self, spi, cs, dc, rst, width, height):
+#         # TODO: default values
+#         self.spi, self.cs, self.dc, self.rst = spi, cs, dc, rst
+#         self.width, self.height = width, height
+#         self.buf = bytearray(width * height * 2)  # RGB565
+#         super().__init__(self.buf, width, height, framebuf.RGB565)
+#         self._hard_reset()
 
     def write_cmd(self, cmd, *args):
         raise NotImplementedError("This feature is not implemented yet.")

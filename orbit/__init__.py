@@ -23,7 +23,7 @@ from .flipper import Flipper
 from .led_strip import LEDStrip
 from .noggin import Noggin
 from .ball_launcher import BallLauncher
-from .display_base import DisplayBase
+# from .display_base import DisplayBase
 # from .ili9341_display import ILI9341Display !!!Requires too much memory
 # from .st7735_display import ST7735Display
 
@@ -74,7 +74,7 @@ __all__=[
     'LEDStrip',
     'Noggin',
     'BallLauncher',
-    'DisplayBase',
+#     'DisplayBase',
 #     'ILI9341Display',
 #     'ST7735Display',
     ]
