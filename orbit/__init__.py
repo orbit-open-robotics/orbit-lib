@@ -1,4 +1,4 @@
-__version__ = '2026_07_29'
+__version__ = '2026_07_31'
 
 from .buzzer import Buzzer
 from .led import Led
@@ -23,6 +23,9 @@ from .flipper import Flipper
 from .led_strip import LEDStrip
 from .noggin import Noggin
 from .ball_launcher import BallLauncher
+from .display_base import DisplayBase
+# from .ili9341_display import ILI9341Display !!!Requires too much memory
+# from .st7735_display import ST7735Display
 
 try:
     from .web_client import WebClient
@@ -69,7 +72,11 @@ __all__=[
     'Gripper',
     'Flipper',
     'LEDStrip',
-    'Noggin'
+    'Noggin',
+    'BallLauncher',
+    'DisplayBase',
+#     'ILI9341Display',
+#     'ST7735Display',
     ]
 
 def show_library() -> None:

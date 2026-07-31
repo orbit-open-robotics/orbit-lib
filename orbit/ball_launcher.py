@@ -25,7 +25,7 @@ class BallLauncher(RobotAccessory):
         values = message.split(',')
         
         flag = 1 - int(values[JOYSTICK_RIGHT_BUTTON])
-        if flag == 1: launch()
+        if flag == 1: self.launch()
         
     def launch(self):
         print('launch!')
