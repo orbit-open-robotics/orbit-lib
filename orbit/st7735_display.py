@@ -31,7 +31,7 @@ class ST7735Display(DisplayBase):
     GMCTRP1 = 0xE0
     GMCTRN1 = 0xE1
 
-    def __init__(self, spi, cs, dc, rst, width=128, height=160):
+    def __init__(self, spi, cs: int, dc: int, rst: int, width: int = 128, height: int = 160) -> None:
         # Note: reusing DisplayBase's __init__ for buffer/FrameBuffer setup,
         # but this chip's pins need PULL_DOWN mode specifically.
         self.spi = spi
@@ -40,13 +40,14 @@ class ST7735Display(DisplayBase):
         self.rst = Pin(rst, Pin.OUT, Pin.PULL_DOWN)
         self.cs(1)
 
-        self.width, self.height = width, height
-        self.buf = bytearray(width * height * 2)  # RGB565
+        self.width: int = width
+        self.height: int = height
+        self.buf: bytearray = bytearray(width * height * 2)  # RGB565
         super(DisplayBase, self).__init__(self.buf, width, height, framebuf.RGB565)
 
         self._init_sequence()
 
-    def write_cmd(self, cmd, *args):
+    def write_cmd(self, cmd: int, *args: int) -> None:
         self.dc(0)
         self.cs(0)
         self.spi.write(bytearray([cmd]))
@@ -54,13 +55,13 @@ class ST7735Display(DisplayBase):
         if args:
             self.write_data(bytearray(args))
 
-    def write_data(self, data):
+    def write_data(self, data: bytes) -> None:
         self.dc(1)
         self.cs(0)
         self.spi.write(data)
         self.cs(1)
 
-    def _hard_reset(self):
+    def _hard_reset(self) -> None:
         self.dc(0)
         self.rst(1)
         sleep_us(500)
@@ -69,7 +70,7 @@ class ST7735Display(DisplayBase):
         self.rst(1)
         sleep_us(500)
 
-    def _init_sequence(self):
+    def _init_sequence(self) -> None:
         '''Initialize a red-tab ST7735 (128x160). Swap for blue/green tab if needed.'''
         self._hard_reset()
 
@@ -79,7 +80,7 @@ class ST7735Display(DisplayBase):
         sleep_us(500)
 
         self.write_cmd(self.FRMCTR1)
-        self.write_data(bytearray([0x01, 0x2C, 0x2D]))
+        self.write_data(bytearray([0x01, 0x2C, 0x2D])) # type: ignore
         self.write_cmd(self.FRMCTR2)
         self.write_data(bytearray([0x01, 0x2C, 0x2D]))
         self.write_cmd(self.FRMCTR3)
@@ -117,7 +118,7 @@ class ST7735Display(DisplayBase):
 
         self.write_cmd(self.GMCTRP1)
         self.write_data(bytearray([0x0f, 0x1a, 0x0f, 0x18, 0x2f, 0x28, 0x20, 0x22,
-                                    0x1f, 0x1b, 0x23, 0x37, 0x00, 0x07, 0x02, 0x10]))
+                                    0x1f, 0x1b, 0x23, 0x37, 0x00, 0x07, 0x02, 0x10])) # type: ignore
         self.write_cmd(self.GMCTRN1)
         self.write_data(bytearray([0x0f, 0x1b, 0x0f, 0x17, 0x33, 0x2c, 0x29, 0x2e,
                                     0x30, 0x30, 0x39, 0x3f, 0x00, 0x07, 0x03, 0x10]))
@@ -130,7 +131,7 @@ class ST7735Display(DisplayBase):
 
         self.cs(1)
 
-    def block(self, x0, y0, x1, y1, data):
+    def block(self, x0: int, y0: int, x1: int, y1: int, data: bytes) -> None:
         self.write_cmd(self.CASET)
         self.write_data(bytearray([x0 >> 8, x0 & 0xff, x1 >> 8, x1 & 0xff]))
         self.write_cmd(self.RASET)
@@ -138,5 +139,5 @@ class ST7735Display(DisplayBase):
         self.write_cmd(self.RAMWR)
         self.write_data(data)
 
-    def show(self):
+    def show(self) -> None:
         self.block(0, 0, self.width - 1, self.height - 1, self.buf)

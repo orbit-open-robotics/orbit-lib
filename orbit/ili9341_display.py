@@ -1,7 +1,9 @@
 from time import sleep
 from machine import Pin
 from micropython import const
-from orbit.display_base import DisplayBase
+import sys
+sys.path.append('/lib/orbit')
+from display_base import DisplayBase
 import framebuf
 
 class ILI9341Display(DisplayBase):
@@ -45,34 +47,34 @@ class ILI9341Display(DisplayBase):
         (True, 180): 0x00, (True, 270): 0xA0
     }
 
-    def __init__(self, spi, cs, dc, rst, width=240, height=320,
-                 rotation=0, mirror=False, bgr=True, gamma=True,
-                 x_offset=0, y_offset=0):
+    def __init__(self, spi, cs: int, dc: int, rst: int, width: int = 240, height: int = 320,
+                 rotation: int = 0, mirror: bool = False, bgr: bool = True, gamma: bool = True,
+                 x_offset: int = 0, y_offset: int = 0) -> None:
         # cs, dc, rst are pin NUMBERS — this class constructs the Pin objects
         self.spi = spi
         self.cs = Pin(cs, Pin.OUT, value=1)
         self.dc = Pin(dc, Pin.OUT, value=0)
         self.rst = Pin(rst, Pin.OUT, value=1)
-        self.width = width
-        self.height = height
+        self.width: int = width
+        self.height: int = height
 
         if (mirror, rotation) not in self.MIRROR_ROTATE:
             raise ValueError('Rotation must be 0, 90, 180 or 270.')
-        self.rotation = self.MIRROR_ROTATE[mirror, rotation]
+        self.rotation: int = self.MIRROR_ROTATE[mirror, rotation]
         if bgr:
             self.rotation |= 0b00001000
 
-        self.offset = bool(x_offset or y_offset)
-        self.x_offset = x_offset
-        self.y_offset = y_offset
+        self.offset: bool = bool(x_offset or y_offset)
+        self.x_offset: int = x_offset
+        self.y_offset: int = y_offset
 
         # FrameBuffer setup
-        self.buf = bytearray(width * height * 2)  # RGB565
+        self.buf: bytearray = bytearray(width * height * 2)  # RGB565
         super(DisplayBase, self).__init__(self.buf, width, height, framebuf.RGB565)
 
         self._init_sequence(gamma)
 
-    def write_cmd(self, command, *args):
+    def write_cmd(self, command: int, *args: int) -> None:
         self.dc(0)
         self.cs(0)
         self.spi.write(bytearray([command]))
@@ -80,19 +82,19 @@ class ILI9341Display(DisplayBase):
         if len(args) > 0:
             self.write_data(bytearray(args))
 
-    def write_data(self, data):
+    def write_data(self, data: bytes) -> None:
         self.dc(1)
         self.cs(0)
         self.spi.write(data)
         self.cs(1)
 
-    def _hard_reset(self):
+    def _hard_reset(self) -> None:
         self.rst(0)
         sleep(.05)
         self.rst(1)
         sleep(.05)
 
-    def _init_sequence(self, gamma=True):
+    def _init_sequence(self, gamma: bool = True) -> None:
         self._hard_reset()
         self.write_cmd(self.SWRESET)
         sleep(.1)
@@ -123,7 +125,7 @@ class ILI9341Display(DisplayBase):
         self.write_cmd(self.DISPLAY_ON)
         sleep(.1)
 
-    def block(self, x0, y0, x1, y1, data):
+    def block(self, x0: int, y0: int, x1: int, y1: int, data: bytes) -> None:
         if self.offset:
             x0 += self.x_offset
             x1 += self.x_offset
@@ -134,5 +136,5 @@ class ILI9341Display(DisplayBase):
         self.write_cmd(self.WRITE_RAM)
         self.write_data(data)
 
-    def show(self):
+    def show(self) -> None:
         self.block(0, 0, self.width - 1, self.height - 1, self.buf)
