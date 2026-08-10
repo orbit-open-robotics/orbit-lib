@@ -8,8 +8,8 @@
 #
 from orbit.joystick_controller import JOYSTICK_MIN, JOYSTICK_MAX
 from orbit.joystick_controller import JOYSTICK_LEFT_X, JOYSTICK_RIGHT_BUTTON
-from orbit import PWMServoMotor
-from orbit import RobotAccessory
+from orbit.pwm_servo_motor import PWMServoMotor
+from orbit.robot_accessory import RobotAccessory
 import uasyncio as asyncio
 
 
