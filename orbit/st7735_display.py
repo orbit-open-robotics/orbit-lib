@@ -1,13 +1,12 @@
-from time import sleep_us
-from machine import Pin
-from micropython import const
-import sys
-sys.path.append('/lib/orbit')
-from display_base import DisplayBase
 import framebuf
+from time import sleep_us
+from machine import Pin, SPI
+from micropython import const
+from orbit.display_base import DisplayBase
+
 
 class ST7735Display(DisplayBase):
-    # Command constants (identical protocol family to ILI9341)
+    # Command constants
     SWRESET = 0x01
     SLPOUT  = 0x11
     NORON   = 0x13
@@ -31,10 +30,25 @@ class ST7735Display(DisplayBase):
     GMCTRP1 = 0xE0
     GMCTRN1 = 0xE1
 
-    def __init__(self, spi, cs: int, dc: int, rst: int, width: int = 128, height: int = 160) -> None:
-        # Note: reusing DisplayBase's __init__ for buffer/FrameBuffer setup,
-        # but this chip's pins need PULL_DOWN mode specifically.
-        self.spi = spi
+    def __init__(
+        self,
+        spi_num: int = 0,
+        sck: int = 18,
+        mosi: int = 19,
+        cs: int = 8,
+        dc: int = 6,
+        rst: int = 7,
+        width: int = 128,
+        height: int = 160
+        ) -> None:
+        
+        self.spi = SPI(spi_num,
+          baudrate=20_000_000,
+          polarity=0,
+          phase=0,
+          sck=sck,
+          mosi=mosi)
+        
         self.cs = Pin(cs, Pin.OUT, Pin.PULL_DOWN)
         self.dc = Pin(dc, Pin.OUT, Pin.PULL_DOWN)
         self.rst = Pin(rst, Pin.OUT, Pin.PULL_DOWN)
@@ -46,6 +60,18 @@ class ST7735Display(DisplayBase):
         super(DisplayBase, self).__init__(self.buf, width, height, framebuf.RGB565)
 
         self._init_sequence()
+        
+    def defaults(self) -> dict[str, int]:
+        return {
+            'spi_num': 0,
+            'sck': 18,
+            'mosi': 19,
+            'cs': 8,
+            'dc':  6,
+            'rst': 7,
+            'width': 240,
+            'height': 320
+            }
 
     def write_cmd(self, cmd: int, *args: int) -> None:
         self.dc(0)

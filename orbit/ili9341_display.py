@@ -1,13 +1,14 @@
-from time import sleep
-from machine import Pin
-from micropython import const
 import sys
-sys.path.append('/lib/orbit')
-from display_base import DisplayBase
 import framebuf
+from time import sleep
+from machine import Pin, SPI
+from micropython import const
+from orbit.display_base import DisplayBase
+
 
 class ILI9341Display(DisplayBase):
-    """ILI9341 driver, MicroPython-only, framebuffer-based."""
+    """ILI9341 driver, MicroPython-only, framebuffer-based.
+    Note: Use a Pico 2 for this due to storage requirements"""
 
     # Command constants from ILI9341 datasheet
     SWRESET = const(0x01)
@@ -47,11 +48,26 @@ class ILI9341Display(DisplayBase):
         (True, 180): 0x00, (True, 270): 0xA0
     }
 
-    def __init__(self, spi, cs: int, dc: int, rst: int, width: int = 240, height: int = 320,
-                 rotation: int = 0, mirror: bool = False, bgr: bool = True, gamma: bool = True,
-                 x_offset: int = 0, y_offset: int = 0) -> None:
+    def __init__(
+        self,
+        spi_num: int = 0,
+        sck: int = 18,
+        mosi: int = 19,
+        cs: int = 8,
+        dc: int = 6,
+        rst: int = 7,
+        width: int = 240,
+        height: int = 320,
+        rotation: int = 0,
+        mirror: bool = False,
+        bgr: bool = True,
+        gamma: bool = True,
+        x_offset: int = 0,
+        y_offset: int = 0
+        ) -> None:
         # cs, dc, rst are pin NUMBERS — this class constructs the Pin objects
-        self.spi = spi
+        self.spi = SPI(spi_num, baudrate=40_000_000, polarity=0, phase=0, sck=sck, mosi=mosi)
+        
         self.cs = Pin(cs, Pin.OUT, value=1)
         self.dc = Pin(dc, Pin.OUT, value=0)
         self.rst = Pin(rst, Pin.OUT, value=1)
@@ -73,6 +89,18 @@ class ILI9341Display(DisplayBase):
         super(DisplayBase, self).__init__(self.buf, width, height, framebuf.RGB565)
 
         self._init_sequence(gamma)
+        
+    def defaults(self) -> dict[str, int]:
+        return {
+            'spi_num': 0,
+            'sck': 18,
+            'mosi': 19,
+            'cs': 8,
+            'dc':  6,
+            'rst': 7,
+            'width': 240,
+            'height': 320
+            }
 
     def write_cmd(self, command: int, *args: int) -> None:
         self.dc(0)
