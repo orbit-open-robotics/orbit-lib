@@ -24,9 +24,12 @@ class Buzzer:
                   "B": 494,
                   "R": 0, "X": 0} # Rest
     
-    def __init__(self, pin: int=10) -> None:
+    def __init__(self, pin: int=22) -> None:
         self.buzzer = PWM(Pin(pin, Pin.OUT))
         self.playing = False
+        
+    def defaults(self) -> dict[str, int]:
+        return {'pin': 22}
         
     def beep(self, repeat: int=1, freq: int=440, duration: float=0.1, delay: float=0.1)-> None:
         """Make a single beep at a given frequency and duration.
@@ -128,7 +131,7 @@ async def play_song(buzzer):
 
 
 if __name__ == '__main__':
-    buzzer = Buzzer(pin=22)
+    buzzer = Buzzer()
     
     try:
         print('Trying interrupted looped song')
