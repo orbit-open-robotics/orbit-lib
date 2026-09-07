@@ -1,4 +1,4 @@
-__version__ = '2026.08.10'
+__version__ = '2026.09.06'
 
 
 __library_files__=[
@@ -26,6 +26,8 @@ __library_files__=[
     'Lifter',
     'Gripper',
     'Flipper',
+    'PanTilt',
+    'Trigger',
     'LEDStrip',
     'Noggin',
     'BallLauncher',
