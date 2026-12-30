@@ -104,9 +104,12 @@ if __name__ == "__main__":
     from time import sleep
     
     keys=['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4']
-    select_pins = [4, 3, 2, 1]
-    signal_pins = [0]
-    keyboard = MuxKeyboard(keys = keys, select_pins = select_pins, signal_pins = signal_pins)
+#     select_pins = [4, 3, 2, 1]
+#     signal_pins = [0]
+#     keyboard = MuxKeyboard(keys = keys, select_pins = select_pins, signal_pins = signal_pins)
+
+    pins = [n for n in range(12)]
+    keyboard = PinKeyboard(keys=keys, pins=pins)
     
     while True:
         print(keyboard.pressed())
