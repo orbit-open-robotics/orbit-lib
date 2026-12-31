@@ -1,4 +1,4 @@
-__version__ = '2026.09.08'
+__version__ = '2026.12.30'
 
 
 __library_files__=[
@@ -35,7 +35,14 @@ __library_files__=[
     'ILI9341Display',
     'ST7735Display',
     'SecretsReader',
-    'WifiConnector'
+    'WifiConnector',
+    'Keyboard',
+    'Timbre',
+    'Song',
+    'SongPlayer',
+    'Piano',
+    'MoistureSensor',
+    'PlantWaterer'
     ]
 
 def show_library() -> None:
